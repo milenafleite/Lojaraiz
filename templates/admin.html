@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Edição – {{ data.nome_loja }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primaria: #6c63ff;
+      --primaria-hover: #5a52d5;
+      --fundo: #f4f5f9;
+      --card: #fff;
+      --texto: #2d3436;
+      --borda: #e0e0e0;
+      --danger: #e74c3c;
+      --success: #00b894;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--fundo); color: var(--texto); }
+
+    /* ── SIDEBAR ── */
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: #1e1e2e;
+      display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .sidebar-header {
+      padding: 1.5rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-header .title {
+      font-size: .75rem; text-transform: uppercase;
+      letter-spacing: 1px; color: rgba(255,255,255,.4);
+      margin-bottom: .25rem;
+    }
+    .sidebar-header .loja-nome {
+      font-weight: 700; color: #fff; font-size: 1.05rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sidebar nav { padding: .75rem 0; flex: 1; }
+    .sidebar nav a {
+      display: flex; align-items: center; gap: .75rem;
+      padding: .7rem 1.25rem;
+      color: rgba(255,255,255,.6); text-decoration: none;
+      font-size: .875rem; font-weight: 500;
+      transition: all .2s; border-left: 3px solid transparent;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active {
+      color: #fff; background: rgba(255,255,255,.06);
+      border-left-color: var(--primaria);
+    }
+    .sidebar nav a i { width: 18px; text-align: center; }
+    .sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .btn-ver-loja {
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      background: var(--primaria); color: #fff;
+      border-radius: 8px; padding: .65rem 1rem;
+      text-decoration: none; font-size: .85rem; font-weight: 600;
+      transition: background .2s;
+    }
+    .btn-ver-loja:hover { background: var(--primaria-hover); }
+    .btn-reset {
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      background: transparent; color: rgba(255,255,255,.4);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px; padding: .5rem 1rem;
+      text-decoration: none; font-size: .8rem; cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-reset:hover { color: #fff; border-color: rgba(255,255,255,.3); }
+
+    /* ── CONTEÚDO ── */
+    .main {
+      flex: 1; padding: 2rem;
+      overflow-y: auto;
+    }
+    .page-header {
+      margin-bottom: 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 700; }
+    .page-header p { color: #888; font-size: .875rem; margin-top: .2rem; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card); border-radius: 16px;
+      padding: 1.75rem; margin-bottom: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .card-header {
+      display: flex; align-items: center; gap: .75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--borda);
+    }
+    .card-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--primaria), #a29bfe);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1rem;
+    }
+    .card-header h2 { font-size: 1rem; font-weight: 700; }
+    .card-header p { font-size: .8rem; color: #888; }
+
+    /* ── FORMULÁRIO ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .form-full { grid-column: 1 / -1; }
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    label {
+      font-size: .8rem; font-weight: 600;
+      color: #555; letter-spacing: .3px;
+    }
+    input[type="text"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      padding: .65rem .9rem;
+      border: 1.5px solid var(--borda);
+      border-radius: 8px; font-family: inherit;
+      font-size: .9rem; background: #fafafa;
+      transition: border-color .2s, box-shadow .2s;
+      color: var(--texto);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primaria);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.12);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* ── CORES ── */
+    .cores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 1.25rem;
+    }
+    .cor-item { display: flex; flex-direction: column; gap: .4rem; }
+    .cor-preview {
+      display: flex; align-items: center; gap: .6rem;
+    }
+    input[type="color"] {
+      width: 44px; height: 36px;
+      border: 1.5px solid var(--borda);
+      border-radius: 8px; cursor: pointer;
+      padding: 2px; background: #fff;
+    }
+    .cor-hex {
+      flex: 1; padding: .5rem .7rem;
+      border: 1.5px solid var(--borda);
+      border-radius: 8px; font-size: .85rem;
+      font-family: monospace; background: #fafafa;
+    }
+
+    /* ── UPLOAD ── */
+    .upload-area {
+      border: 2px dashed var(--borda);
+      border-radius: 12px; padding: 1.5rem;
+      text-align: center; cursor: pointer;
+      transition: all .2s; background: #fafafa;
+    }
+    .upload-area:hover {
+      border-color: var(--primaria);
+      background: rgba(108,99,255,.04);
+    }
+    .upload-area input { display: none; }
+    .upload-area .upload-icon { font-size: 1.8rem; margin-bottom: .5rem; opacity: .4; }
+    .upload-area .upload-text { font-size: .85rem; color: #888; }
+    .upload-area .upload-text strong { color: var(--primaria); }
+    .preview-img {
+      max-height: 80px; max-width: 160px;
+      object-fit: contain; border-radius: 8px;
+      margin: .5rem auto 0; display: block;
+    }
+
+    /* ── BOTÕES ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .7rem 1.5rem; border-radius: 8px;
+      font-family: inherit; font-size: .9rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all .2s;
+    }
+    .btn-primary {
+      background: var(--primaria); color: #fff;
+    }
+    .btn-primary:hover { background: var(--primaria-hover); transform: translateY(-1px); }
+    .btn-success {
+      background: var(--success); color: #fff;
+    }
+    .btn-success:hover { opacity: .85; }
+    .btn-danger {
+      background: transparent; color: var(--danger);
+      border: 1.5px solid var(--danger);
+      padding: .4rem .8rem; font-size: .8rem;
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: .45rem 1rem; font-size: .82rem; }
+    .btn-outline {
+      background: transparent; border: 1.5px solid var(--primaria);
+      color: var(--primaria);
+    }
+    .btn-outline:hover { background: var(--primaria); color: #fff; }
+    .form-actions {
+      display: flex; justify-content: flex-end;
+      padding-top: 1.25rem; margin-top: 1.25rem;
+      border-top: 1px solid var(--borda);
+      gap: .75rem;
+    }
+
+    /* ── SEÇÃO TABS ── */
+    .tabs {
+      display: flex; gap: .5rem;
+      margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+    .tab {
+      padding: .5rem 1.2rem; border-radius: 50px;
+      border: 1.5px solid var(--borda); background: transparent;
+      font-family: inherit; font-size: .85rem; font-weight: 600;
+      cursor: pointer; color: #666; transition: all .2s;
+    }
+    .tab.active, .tab:hover {
+      background: var(--primaria); color: #fff; border-color: var(--primaria);
+    }
+
+    /* ── PRODUTOS ── */
+    .produto-editor {
+      border: 1.5px solid var(--borda);
+      border-radius: 12px; padding: 1.25rem;
+      margin-bottom: 1rem; background: #fafafa;
+      position: relative;
+    }
+    .produto-editor.destaque-on { border-color: var(--primaria); }
+    .produto-editor-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .produto-editor-titulo {
+      font-weight: 600; font-size: .9rem; color: var(--texto);
+    }
+    .produto-editor-grid {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 1rem; align-items: start;
+    }
+    .produto-img-upload {
+      width: 100px; height: 100px;
+      border: 2px dashed var(--borda);
+      border-radius: 10px; cursor: pointer;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: .7rem; color: #aaa; text-align: center;
+      overflow: hidden; background: #fff;
+      transition: border-color .2s;
+    }
+    .produto-img-upload:hover { border-color: var(--primaria); }
+    .produto-img-upload img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .produto-img-upload input { display: none; }
+    .produto-campos { display: flex; flex-direction: column; gap: .6rem; }
+    .produto-campos-row {
+      display: grid; grid-template-columns: 1fr 1fr 110px;
+      gap: .6rem;
+    }
+    .toggle-destaque {
+      display: flex; align-items: center; gap: .4rem;
+      font-size: .8rem; color: #666; cursor: pointer;
+      user-select: none;
+    }
+    .toggle-destaque input { width: 16px; height: 16px; cursor: pointer; }
+
+    .add-produto-btn {
+      width: 100%; padding: 1rem;
+      border: 2px dashed var(--borda);
+      border-radius: 12px; background: transparent;
+      font-family: inherit; font-size: .9rem;
+      color: var(--primaria); font-weight: 600;
+      cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+    }
+    .add-produto-btn:hover {
+      border-color: var(--primaria);
+      background: rgba(108,99,255,.04);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--success); color: #fff;
+      padding: .85rem 1.5rem; border-radius: 12px;
+      font-weight: 600; font-size: .9rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      transform: translateY(100px); opacity: 0;
+      transition: all .3s; z-index: 999;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── SEÇÕES ── */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .produto-editor-grid { grid-template-columns: 1fr; }
+      .produto-campos-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="title">Editando</div>
+      <div class="loja-nome" id="sidebar-nome">{{ data.nome_loja }}</div>
+    </div>
+    <nav>
+      <a href="#" class="active" onclick="showSection('geral', this)">
+        <i class="fas fa-store"></i> Dados da Loja
+      </a>
+      <a href="#" onclick="showSection('aparencia', this)">
+        <i class="fas fa-palette"></i> Aparência
+      </a>
+      <a href="#" onclick="showSection('cardapio', this)">
+        <i class="fas fa-utensils"></i> Cardápio
+      </a>
+      <a href="#" onclick="showSection('contato', this)">
+        <i class="fas fa-address-card"></i> Contato
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{{ url_for('index', slug=slug) }}" target="_blank" class="btn-ver-loja">
+        <i class="fas fa-eye"></i> Ver Loja
+      </a>
+      <a href="{{ url_for('resetar', slug=slug) }}" class="btn-reset"
+         onclick="return confirm('Resetar todos os dados para o padrão?')">
+        <i class="fas fa-rotate-left"></i> Resetar dados
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Painel de Edição</h1>
+        <p>Personalize sua loja e salve as alterações</p>
+      </div>
+      <a href="{{ url_for('index', slug=slug) }}" target="_blank" class="btn btn-outline">
+        <i class="fas fa-external-link-alt"></i> Ver Loja
+      </a>
+    </div>
+
+    <!-- ═══ SEÇÃO: DADOS GERAIS ═══ -->
+    <div id="sec-geral" class="section-panel active">
+      <form method="POST" action="{{ url_for('salvar', slug=slug) }}" enctype="multipart/form-data" id="form-geral">
+        
+        <!-- Logo e Banner -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-image"></i></div>
+            <div>
+              <h2>Identidade Visual</h2>
+              <p>Logo e imagem de fundo do banner</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Logo da Loja</label>
+              <div class="upload-area" onclick="document.getElementById('upload-logo').click()">
+                <input type="file" id="upload-logo" name="logo" accept="image/*" onchange="previewImg(this, 'prev-logo')">
+                {% if data.logo %}
+                  <img id="prev-logo" class="preview-img" src="{{ url_for('uploaded_file', slug=slug, filename=data.logo) }}">
+                {% else %}
+                  <div class="upload-icon">🖼️</div>
+                  <div class="upload-text"><strong>Clique para enviar</strong> sua logo<br>PNG, JPG, SVG</div>
+                  <img id="prev-logo" class="preview-img" style="display:none">
+                {% endif %}
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Banner de Fundo (Hero)</label>
+              <div class="upload-area" onclick="document.getElementById('upload-banner').click()">
+                <input type="file" id="upload-banner" name="banner" accept="image/*" onchange="previewImg(this, 'prev-banner')">
+                {% if data.banner %}
+                  <img id="prev-banner" class="preview-img" src="{{ url_for('uploaded_file', slug=slug, filename=data.banner) }}">
+                {% else %}
+                  <div class="upload-icon">🌄</div>
+                  <div class="upload-text"><strong>Clique para enviar</strong> uma foto de fundo<br>PNG, JPG — recomendado 1200×480px</div>
+                  <img id="prev-banner" class="preview-img" style="display:none">
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informações básicas -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-pen"></i></div>
+            <div>
+              <h2>Informações da Loja</h2>
+              <p>Nome, slogan e descrição</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nome da Loja</label>
+              <input type="text" name="nome_loja" value="{{ data.nome_loja }}"
+                     placeholder="Ex: Doces da Maria" required
+                     oninput="document.getElementById('sidebar-nome').textContent = this.value">
+            </div>
+            <div class="form-group">
+              <label>Slogan</label>
+              <input type="text" name="slogan" value="{{ data.slogan }}"
+                     placeholder="Ex: Feito com amor e sabor!">
+            </div>
+            <div class="form-group form-full">
+              <label>Quem Somos</label>
+              <textarea name="quem_somos" rows="4"
+                        placeholder="Conte a história da sua loja, sua missão e o que você oferece...">{{ data.quem_somos }}</textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Salvar Alterações
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- ═══ SEÇÃO: APARÊNCIA ═══ -->
+    <div id="sec-aparencia" class="section-panel">
+      <form method="POST" action="{{ url_for('salvar', slug=slug) }}" enctype="multipart/form-data">
+        
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-swatchbook"></i></div>
+            <div>
+              <h2>Paleta de Cores</h2>
+              <p>Personalize as cores da sua loja</p>
+            </div>
+          </div>
+          <div class="cores-grid">
+            {% set cores = [
+              ('cor_primaria',   data.cor_primaria,   'Cor Principal',   'Botões, preços, destaques'),
+              ('cor_secundaria', data.cor_secundaria, 'Cor Secundária',  'Navbar, fundo escuro'),
+              ('cor_destaque',   data.cor_destaque,   'Cor de Destaque', 'Slogan, badges'),
+              ('cor_fundo',      data.cor_fundo,      'Fundo do Site',   'Background geral'),
+              ('cor_texto',      data.cor_texto,      'Cor do Texto',    'Texto principal'),
+            ] %}
+            {% for nome, valor, titulo, desc in cores %}
+            <div class="cor-item">
+              <label>{{ titulo }}<br><small style="font-weight:400;color:#aaa">{{ desc }}</small></label>
+              <div class="cor-preview">
+                <input type="color" name="{{ nome }}" value="{{ valor }}"
+                       oninput="document.getElementById('hex_{{ nome }}').value = this.value">
+                <input type="text" id="hex_{{ nome }}" class="cor-hex" value="{{ valor }}"
+                       oninput="this.previousElementSibling.value = this.value; this.previousElementSibling.name = '{{ nome }}'">
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-font"></i></div>
+            <div>
+              <h2>Tipografia</h2>
+              <p>Escolha a fonte da loja</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Fonte</label>
+              <select name="fonte">
+                {% set fontes = ['Poppins','Roboto','Montserrat','Lato','Open Sans','Nunito','Raleway','Playfair Display','Josefin Sans','Quicksand','Dancing Script','Pacifico'] %}
+                {% for f in fontes %}
+                  <option value="{{ f }}" {% if data.fonte == f %}selected{% endif %}>{{ f }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Salvar Aparência
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- ═══ SEÇÃO: CARDÁPIO ═══ -->
+    <div id="sec-cardapio" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon"><i class="fas fa-list"></i></div>
+          <div>
+            <h2>Produtos do Cardápio</h2>
+            <p>Adicione, edite e organize seus produtos</p>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('salvar_cardapio', slug=slug) }}" enctype="multipart/form-data" id="form-cardapio">
+          <input type="hidden" name="cardapio_json" id="cardapio-json-input">
+          
+          <div id="produtos-container">
+            {% for p in data.cardapio %}
+            <div class="produto-editor {% if p.destaque %}destaque-on{% endif %}" data-id="{{ p.id }}" data-imagem="{{ p.imagem }}">
+              <div class="produto-editor-header">
+                <span class="produto-editor-titulo">
+                  <i class="fas fa-grip-vertical" style="opacity:.3;margin-right:.4rem"></i>
+                  {{ p.nome or 'Produto sem nome' }}
+                </span>
+                <div style="display:flex;align-items:center;gap:.75rem">
+                  <label class="toggle-destaque">
+                    <input type="checkbox" class="chk-destaque" {% if p.destaque %}checked{% endif %}
+                           onchange="toggleDestaque(this)">
+                    ⭐ Destaque
+                  </label>
+                  <button type="button" class="btn btn-danger" onclick="removerProduto(this)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="produto-editor-grid">
+                <label class="produto-img-upload" onclick="this.querySelector('input').click()">
+                  <input type="file" name="img_{{ p.id }}" accept="image/*" onchange="previewProduto(this)">
+                  {% if p.imagem %}
+                    <img src="{{ url_for('uploaded_file', slug=slug, filename=p.imagem) }}">
+                  {% else %}
+                    <span style="font-size:1.8rem;opacity:.3">📷</span>
+                    <span>Foto do<br>produto</span>
+                  {% endif %}
+                </label>
+                <div class="produto-campos">
+                  <div class="produto-campos-row">
+                    <div class="form-group">
+                      <label>Nome do Produto</label>
+                      <input type="text" class="campo-nome" value="{{ p.nome }}"
+                             placeholder="Ex: Pizza Margherita"
+                             onchange="updateTitulo(this)">
+                    </div>
+                    <div class="form-group">
+                      <label>Categoria</label>
+                      <input type="text" class="campo-categoria" value="{{ p.categoria }}"
+                             placeholder="Ex: Pizzas, Doces">
+                    </div>
+                    <div class="form-group">
+                      <label>Preço (R$)</label>
+                      <input type="text" class="campo-preco" value="{{ p.preco }}"
+                             placeholder="0,00">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Descrição</label>
+                    <textarea class="campo-descricao" rows="2"
+                              placeholder="Descreva o produto brevemente...">{{ p.descricao }}</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <button type="button" class="add-produto-btn" onclick="adicionarProduto()">
+            <i class="fas fa-plus"></i> Adicionar Produto
+          </button>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="adicionarProduto()">
+              <i class="fas fa-plus"></i> Novo Produto
+            </button>
+            <button type="submit" class="btn btn-success" onclick="prepararCardapio()">
+              <i class="fas fa-save"></i> Salvar Cardápio
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══ SEÇÃO: CONTATO ═══ -->
+    <div id="sec-contato" class="section-panel">
+      <form method="POST" action="{{ url_for('salvar', slug=slug) }}" enctype="multipart/form-data">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-phone"></i></div>
+            <div>
+              <h2>Informações de Contato</h2>
+              <p>Como seus clientes podem te encontrar</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label><i class="fab fa-whatsapp" style="color:#25D366"></i> WhatsApp</label>
+              <input type="text" name="whatsapp" value="{{ data.whatsapp }}"
+                     placeholder="(11) 99999-9999">
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-instagram" style="color:#E1306C"></i> Instagram</label>
+              <input type="text" name="instagram" value="{{ data.instagram }}"
+                     placeholder="@minhaloja">
+            </div>
+            <div class="form-group form-full">
+              <label><i class="fas fa-location-dot" style="color:#e74c3c"></i> Endereço</label>
+              <input type="text" name="endereco" value="{{ data.endereco }}"
+                     placeholder="Rua, número, bairro, cidade">
+            </div>
+            <div class="form-group form-full">
+              <label><i class="fas fa-clock" style="color:#f39c12"></i> Horário de Funcionamento</label>
+              <input type="text" name="horario" value="{{ data.horario }}"
+                     placeholder="Ex: Seg–Sex: 9h–18h | Sáb: 9h–13h">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Salvar Contato
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toast-msg">Salvo!</span></div>
+
+<script>
+  // ── Navegação entre seções
+  function showSection(nome, el) {
+    document.querySelectorAll('.section-panel').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById('sec-' + nome).classList.add('active');
+    el.classList.add('active');
+  }
+
+  // ── Preview de imagem
+  function previewImg(input, previewId) {
+    const prev = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        prev.src = e.target.result;
+        prev.style.display = 'block';
+        // Esconde texto placeholder
+        const textos = input.closest('.upload-area').querySelectorAll('.upload-icon, .upload-text');
+        textos.forEach(t => t.style.display = 'none');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // ── Preview de imagem do produto
+  function previewProduto(input) {
+    const label = input.closest('.produto-img-upload');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        // IMPORTANTE: nunca usar label.innerHTML aqui — isso recriaria o
+        // <input type="file"> e o arquivo escolhido pelo usuário se perderia,
+        // fazendo a foto nunca ser realmente enviada ao salvar.
+        let img = label.querySelector('img');
+        if (!img) {
+          img = document.createElement('img');
+          img.className = 'produto-img-preview';
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '8px';
+          label.appendChild(img);
+        }
+        img.src = e.target.result;
+        label.querySelectorAll('span').forEach(s => s.style.display = 'none');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // ── Atualiza título do card ao editar nome
+  function updateTitulo(input) {
+    const header = input.closest('.produto-editor').querySelector('.produto-editor-titulo');
+    header.innerHTML = `<i class="fas fa-grip-vertical" style="opacity:.3;margin-right:.4rem"></i> ${input.value || 'Produto sem nome'}`;
+  }
+
+  // ── Toggle destaque visual
+  function toggleDestaque(checkbox) {
+    const card = checkbox.closest('.produto-editor');
+    card.classList.toggle('destaque-on', checkbox.checked);
+  }
+
+  // ── Remover produto
+  function removerProduto(btn) {
+    if (confirm('Remover este produto?')) {
+      btn.closest('.produto-editor').remove();
+    }
+  }
+
+  // ── Adicionar produto
+  let contadorId = {{ data.cardapio | length + 10 }};
+  function adicionarProduto() {
+    contadorId++;
+    const div = document.createElement('div');
+    div.className = 'produto-editor';
+    div.dataset.id = contadorId;
+    div.dataset.imagem = '';
+    div.innerHTML = `
+      <div class="produto-editor-header">
+        <span class="produto-editor-titulo">
+          <i class="fas fa-grip-vertical" style="opacity:.3;margin-right:.4rem"></i>
+          Novo Produto
+        </span>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <label class="toggle-destaque">
+            <input type="checkbox" class="chk-destaque" onchange="toggleDestaque(this)">
+            ⭐ Destaque
+          </label>
+          <button type="button" class="btn btn-danger" onclick="removerProduto(this)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+      <div class="produto-editor-grid">
+        <label class="produto-img-upload" onclick="this.querySelector('input').click()">
+          <input type="file" name="img_${contadorId}" accept="image/*" onchange="previewProduto(this)">
+          <span style="font-size:1.8rem;opacity:.3">📷</span>
+          <span>Foto do<br>produto</span>
+        </label>
+        <div class="produto-campos">
+          <div class="produto-campos-row">
+            <div class="form-group">
+              <label>Nome do Produto</label>
+              <input type="text" class="campo-nome" placeholder="Ex: Brigadeiro" onchange="updateTitulo(this)">
+            </div>
+            <div class="form-group">
+              <label>Categoria</label>
+              <input type="text" class="campo-categoria" placeholder="Ex: Doces">
+            </div>
+            <div class="form-group">
+              <label>Preço (R$)</label>
+              <input type="text" class="campo-preco" placeholder="0,00">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Descrição</label>
+            <textarea class="campo-descricao" rows="2" placeholder="Descreva o produto..."></textarea>
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('produtos-container').appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ── Preparar JSON do cardápio antes de submeter
+  function prepararCardapio() {
+    const cards = document.querySelectorAll('.produto-editor');
+    const cardapio = [];
+    cards.forEach((card, i) => {
+      cardapio.push({
+        id: card.dataset.id || (i + 1),
+        nome: card.querySelector('.campo-nome')?.value || '',
+        categoria: card.querySelector('.campo-categoria')?.value || 'Geral',
+        preco: card.querySelector('.campo-preco')?.value || '0,00',
+        descricao: card.querySelector('.campo-descricao')?.value || '',
+        destaque: card.querySelector('.chk-destaque')?.checked || false,
+        imagem: card.dataset.imagem || ''  // mantém a foto atual; só muda se um novo arquivo for enviado
+      });
+    });
+    document.getElementById('cardapio-json-input').value = JSON.stringify(cardapio);
+  }
+
+  // ── Toast de confirmação após save
+  {% with messages = get_flashed_messages() %}{% endwith %}
+  const urlParams = new URLSearchParams(window.location.search);
+  if (document.referrer.includes('/salvar') || window.location.hash === '#cardapio') {
+    mostrarToast('Alterações salvas com sucesso!');
+  }
+  function mostrarToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  // ── Sync cor hex ↔ color picker
+  document.querySelectorAll('input[type="color"]').forEach(picker => {
+    const hex = picker.nextElementSibling;
+    picker.addEventListener('input', () => hex.value = picker.value);
+    hex.addEventListener('input', () => {
+      if (/^#[0-9A-Fa-f]{6}$/.test(hex.value)) picker.value = hex.value;
+    });
+  });
+</script>
+</body>
+</html>

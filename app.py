@@ -6,7 +6,7 @@ import unicodedata
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = 'loja-escola-2024'
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-change-me')
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOJAS_DIR = os.path.join(BASE_DIR, 'lojas')

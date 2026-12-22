@@ -2,6 +2,8 @@
 
 Um único servidor Flask que hospeda várias lojas de uma feira escolar: cada loja tem sua página pública, seu cardápio e seu painel administrativo, acessados por endereço próprio (`/nome-da-loja` e `/nome-da-loja/admin`).
 
+**▶ Demo ao vivo:** https://lojaraiz.onrender.com/
+
 ## Funcionalidades
 
 - Página inicial listando todas as lojas da feira
